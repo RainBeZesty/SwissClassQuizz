@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Où te situes-tu ? · Quiz classe sociale · Suisse</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #0d0d0d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      font-family: 'Georgia', serif;
+    }
+    .card {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      max-width: 700px;
+      width: 100%;
+      padding: 3rem 3.5rem;
+      position: relative;
+    }
+    @media (max-width: 600px) { .card { padding: 2rem 1.5rem; } }
+    .progress-bg { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #1a1a1a; }
+    .progress-fill { height: 100%; background: #c9a84c; transition: width 0.4s ease; width: 0%; }
+    .label-top { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; letter-spacing: 0.15em; color: #555; text-transform: uppercase; margin-bottom: 2rem; }
+    .question-number { font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; color: #c9a84c; letter-spacing: 0.1em; margin-bottom: 1.2rem; text-transform: uppercase; }
+    .question-text { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: #e8e2d4; line-height: 1.6; margin-bottom: 2rem; font-weight: 400; }
+    .option-btn { display: block; width: 100%; text-align: left; background: transparent; border: 1px solid #222; color: #888; padding: 0.85rem 1.2rem; margin-bottom: 0.6rem; cursor: pointer; font-family: 'IBM Plex Mono', monospace; font-size: 0.76rem; letter-spacing: 0.02em; line-height: 1.5; transition: border-color 0.15s, color 0.15s, background 0.15s; }
+    .option-btn:hover { border-color: #c9a84c; color: #e8e2d4; background: #161610; }
+    .option-btn.selected { border-color: #c9a84c; color: #e8e2d4; background: #161610; }
+    .option-letter { color: #c9a84c; margin-right: 0.7rem; }
+    .next-btn { margin-top: 1.5rem; padding: 0.75rem 2rem; background: #c9a84c; border: none; color: #0d0d0d; font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: background 0.15s; }
+    .next-btn:disabled { background: #2a2a2a; color: #444; cursor: not-allowed; }
+    .next-btn:not(:disabled):hover { background: #ddb85c; }
+    #result-screen { display: none; }
+    .result-emoji { font-size: 2.8rem; margin-bottom: 1rem; }
+    .result-label { font-family: 'Playfair Display', serif; font-size: 1.9rem; font-weight: 700; margin-bottom: 0.4rem; line-height: 1.2; }
+    .result-sublabel { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; letter-spacing: 0.1em; color: #555; text-transform: uppercase; margin-bottom: 0.4rem; }
+    .result-score { font-family: 'IBM Plex Mono', monospace; font-size: 0.62rem; letter-spacing: 0.12em; color: #3a3a3a; margin-bottom: 2rem; text-transform: uppercase; }
+    .result-desc { font-family: 'Playfair Display', serif; font-size: 0.93rem; color: #aaa; line-height: 1.85; border-left: 2px solid #2a2a2a; padding-left: 1.2rem; font-style: italic; margin-bottom: 1.5rem; }
+    .result-tensions { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: #555; line-height: 1.8; letter-spacing: 0.02em; }
+    .result-tensions span { display: block; padding: 0.3rem 0; border-bottom: 1px solid #1a1a1a; }
+    .result-tensions span:last-child { border-bottom: none; }
+    .reset-btn { margin-top: 2.5rem; padding: 0.65rem 1.8rem; background: transparent; border: 1px solid #333; color: #555; font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: border-color 0.15s, color 0.15s; }
+    .reset-btn:hover { border-color: #666; color: #999; }
+    .note { margin-top: 3rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; color: #333; letter-spacing: 0.05em; line-height: 1.6; border-top: 1px solid #1a1a1a; padding-top: 1.2rem; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="progress-bg"><div class="progress-fill" id="progress"></div></div>
+  <div id="quiz-screen">
+    <div class="label-top">Positionnement social · Suisse</div>
+    <div class="question-number" id="q-number"></div>
+    <div class="question-text" id="q-text"></div>
+    <div id="q-options"></div>
+    <button class="next-btn" id="next-btn" disabled onclick="nextQuestion()">Suivant →</button>
+  </div>
+  <div id="result-screen">
+    <div class="result-emoji" id="res-emoji"></div>
+    <div class="result-label" id="res-label"></div>
+    <div class="result-sublabel" id="res-sublabel"></div>
+    <div class="result-score" id="res-score"></div>
+    <div class="result-desc" id="res-desc"></div>
+    <div class="result-tensions" id="res-tensions"></div>
+    <button class="reset-btn" onclick="resetQuiz()">↺ Recommencer</button>
+    <div class="note">Ce quiz est une approximation sociologique, pas un diagnostic. Il s'inspire des travaux de Bourdieu sur le capital économique, culturel et social, adaptés au contexte suisse romand.</div>
+  </div>
+</div>
+<script>
+const questions = [
+  {
+    question: "Quand tu as un problème administratif sérieux — un litige avec une assurance, une lettre de l'administration, une procédure — tu fais quoi ?",
+    options: [
+      { text: "Je me débrouille seul·e, souvent en stressant beaucoup.", score: 0 },
+      { text: "Je cherche sur Internet, je demande à des proches dans la même situation.", score: 1 },
+      { text: "J'ai accès à une permanence juridique ou à une association.", score: 2 },
+      { text: "Je connais quelqu'un qui peut m'orienter directement — un avocat, un médecin, un fonctionnaire.", score: 3 },
+      { text: "Je règle ça avec mon réseau ou j'externalise sans y penser.", score: 4 },
+    ]
+  },
+  {
+    question: "Tu es au social ou tu l'as été. Comment tu en parles — ou comment tu imagines en parler ?",
+    options: [
+      { text: "C'est ma réalité. Je n'en ai pas honte mais je n'en parle pas à tout le monde.", score: 1 },
+      { text: "Je l'assume complètement — c'est un droit, pas une faveur.", score: 2 },
+      { text: "J'évite le sujet. Il y a une honte diffuse que je n'arrive pas à défaire.", score: 0 },
+      { text: "Ce n'est pas ma situation, mais je comprends que ça puisse arriver à n'importe qui.", score: 2 },
+      { text: "Ce n'est pas ma situation. Je dois admettre que j'ai du mal à ne pas porter un jugement.", score: 3 },
+    ]
+  },
+  {
+    question: "Ton dernier rendez-vous chez le dentiste, c'était…",
+    options: [
+      { text: "Il y a plus de deux ans. Je repousse parce que c'est cher.", score: 0 },
+      { text: "Dans l'année, mais c'est un effort financier réel.", score: 1 },
+      { text: "Dans les six mois. Je gère, même si c'est pas gratuit.", score: 2 },
+      { text: "Récemment. J'ai une assurance complémentaire qui couvre bien.", score: 3 },
+      { text: "Je fais des bilans réguliers, parfois à l'étranger pour certains soins.", score: 4 },
+    ]
+  },
+  {
+    question: "Quand tu entends « travailler dur paie toujours », tu…",
+    options: [
+      { text: "Tu rigoles. Tu connais trop de gens qui bossent dur et s'en sortent pas.", score: 0 },
+      { text: "Tu y crois à moitié — c'est vrai pour certains, pas pour tous.", score: 1 },
+      { text: "Tu trouves que c'est plus compliqué que ça — le travail compte, mais le contexte aussi.", score: 2 },
+      { text: "Tu y adhères globalement. Ça a marché pour toi.", score: 3 },
+      { text: "Tu le répètes parfois, mais tu sais que tu as eu de la chance ou du réseau.", score: 2 },
+    ]
+  },
+  {
+    question: "Tu emménages dans un nouvel appartement. Ton mobilier vient…",
+    options: [
+      { text: "De ce qu'on m'a donné, de la rue, de Ricardo.", score: 0 },
+      { text: "D'IKEA, de La Redoute, un mix récup et neuf.", score: 1 },
+      { text: "D'un mix IKEA / brocante choisie / quelques pièces de qualité.", score: 2 },
+      { text: "De boutiques de design, de créateurs, de vintage sélectionné.", score: 3 },
+      { text: "D'une décoratrice ou de pièces transmises.", score: 4 },
+    ]
+  },
+  {
+    question: "Tu dois rater une semaine de travail pour raison de santé. Ta première pensée est…",
+    options: [
+      { text: "Comment je vais payer le loyer ce mois-ci.", score: 0 },
+      { text: "Est-ce que mon employeur va mal le prendre.", score: 1 },
+      { text: "Je gère — j'ai des congés maladie, c'est couvert.", score: 2 },
+      { text: "Aucun stress financier. Je m'organise pour la récupération.", score: 3 },
+      { text: "Je travaille à mon compte ou j'ai une structure qui absorbe ça facilement.", score: 3 },
+    ]
+  },
+  {
+    question: "Comment tu qualifierais ta relation à la culture — musées, littérature, musique non mainstream ?",
+    options: [
+      { text: "C'est pas vraiment mon monde. Je m'y sens parfois de trop.", score: 0 },
+      { text: "J'y vais de temps en temps, surtout quand c'est gratuit ou pas cher.", score: 1 },
+      { text: "C'est important pour moi, j'y consacre du temps et un peu d'argent.", score: 2 },
+      { text: "C'est une part centrale de mon identité. J'ai des références précises.", score: 3 },
+      { text: "Je fréquente des milieux qui produisent ou financent cette culture.", score: 4 },
+    ]
+  },
+  {
+    question: "Tes parents parlaient de l'argent à la maison…",
+    options: [
+      { text: "Tout le temps, parce qu'il en manquait.", score: 0 },
+      { text: "Parfois, surtout quand il y avait une tension.", score: 1 },
+      { text: "Peu — on était à l'aise mais ça ne se disait pas.", score: 2 },
+      { text: "Jamais. Ça allait de soi.", score: 3 },
+      { text: "En termes de gestion, d'investissement, de transmission.", score: 4 },
+    ]
+  },
+  {
+    question: "Tu dois expliquer ta situation professionnelle à quelqu'un. Tu dis…",
+    options: [
+      { text: "Je cherche du boulot / je suis entre deux choses / je survis.", score: 0 },
+      { text: "Je travaille dans [secteur], c'est correct.", score: 1 },
+      { text: "J'ai un poste stable, je m'y plais globalement.", score: 2 },
+      { text: "Je fais [métier valorisé socialement], c'est ma vocation.", score: 3 },
+      { text: "Je dirige / je crée / j'ai plusieurs projets en parallèle.", score: 4 },
+    ]
+  },
+  {
+    question: "Dans ton quartier ou ton immeuble, tu te sens…",
+    options: [
+      { text: "À ma place — les gens autour de moi vivent comme moi.", score: 2 },
+      { text: "Un peu décalé·e — je suis là parce que c'est ce que je pouvais me permettre.", score: 0 },
+      { text: "J'ai choisi ce quartier pour ce qu'il représente.", score: 3 },
+      { text: "Je vis dans un quartier mixte et j'aime ça — c'est un choix conscient.", score: 2 },
+      { text: "Je vis dans un quartier résidentiel calme. Mes voisins me ressemblent.", score: 3 },
+    ]
+  },
+  {
+    question: "Un ami proche traverse une vraie galère financière. Tu peux…",
+    options: [
+      { text: "Lui offrir mon écoute et mes contacts, pas grand chose d'autre — je suis dans le même bateau.", score: 0 },
+      { text: "Lui prêter un peu si vraiment nécessaire, mais c'est un effort.", score: 1 },
+      { text: "L'aider concrètement — une avance, un hébergement temporaire.", score: 2 },
+      { text: "L'aider sans que ça change quoi que ce soit à ma situation.", score: 3 },
+      { text: "L'aider et le connecter à des gens qui peuvent faire plus que moi.", score: 4 },
+    ]
+  },
+  {
+    question: "Tu penses aux vacances. C'est quoi, concrètement ?",
+    options: [
+      { text: "Rester chez moi ou chez de la famille — c'est ce que je peux.", score: 0 },
+      { text: "Un week-end pas trop loin, peut-être une semaine si ça se passe bien.", score: 1 },
+      { text: "Une semaine en Europe, logement réservé à l'avance.", score: 2 },
+      { text: "Deux à trois semaines, destination choisie selon l'envie.", score: 3 },
+      { text: "Plusieurs voyages par an, parfois long-courrier. Parfois résidence secondaire.", score: 4 },
+    ]
+  },
+  {
+    question: "Si tu devais décrire ta trajectoire sociale par rapport à tes parents, tu dirais…",
+    options: [
+      { text: "J'ai décroché — je suis en dessous de ce qu'ils avaient.", score: 0 },
+      { text: "Je suis à peu près au même niveau, avec plus de précarité.", score: 1 },
+      { text: "J'ai suivi un chemin similaire mais différent.", score: 2 },
+      { text: "J'ai fait mieux — par la formation, le travail, les choix.", score: 3 },
+      { text: "J'ai un capital qu'ils ont construit ou transmis. Je le gère.", score: 4 },
+    ]
+  },
+  {
+    question: "Comment tu te situes par rapport à l'idée de « mérite » ?",
+    options: [
+      { text: "Le mérite, c'est un mythe qui sert à culpabiliser ceux qui ont moins.", score: 0 },
+      { text: "Il y a du mérite, mais il ne suffit pas — le contexte compte énormément.", score: 1 },
+      { text: "Je crois au mérite tout en sachant que j'ai eu des avantages.", score: 2 },
+      { text: "J'y crois — ce que j'ai, je l'ai construit.", score: 3 },
+      { text: "Le mérite m'importe moins que la transmission et la pérennité.", score: 4 },
+    ]
+  },
+  {
+    question: "Dans dix ans, tu t'imagines…",
+    options: [
+      { text: "Toujours en train de tenir. Peut-être un peu mieux, peut-être pareil.", score: 0 },
+      { text: "Plus stable. Sans grande surprise dans un sens ou dans l'autre.", score: 1 },
+      { text: "Mieux — j'ai des projets concrets, une direction.", score: 2 },
+      { text: "Dans une position confortable, avec un capital à gérer ou à transmettre.", score: 3 },
+      { text: "Libre. Je travaille si je veux. Je transmets ce que j'ai construit.", score: 4 },
+    ]
+  },
+];
+
+const categories = [
+  {
+    min: 0, max: 12,
+    label: "Classe précaire",
+    sublabel: "Survie & invisibilité",
+    emoji: "🪨",
+    color: "#c0392b",
+    description: "Votre quotidien est structuré par la contrainte financière. L'accès aux soins, au logement, à la culture — tout se négocie. En Suisse, cette réalité est d'autant plus dure qu'elle est peu visible : le mythe du pays riche sans pauvreté rend l'expérience de la précarité particulièrement isolante. L'aide sociale n'est pas un échec — c'est un droit que beaucoup hésitent à exercer par honte ou méconnaissance.",
+    tensions: ["Rapport à la honte : souvent présent, rarement nommé","Accès aux droits : sous-recours fréquent par méconnaissance ou stigma","Capital social : filets de proximité forts, mais peu de portes vers le haut"]
+  },
+  {
+    min: 13, max: 22,
+    label: "Classe populaire",
+    sublabel: "Travail & marge étroite",
+    emoji: "🔧",
+    color: "#d35400",
+    description: "Vous travaillez — beaucoup, souvent — et vous gérez. Mais la marge est étroite : une facture imprévue, une période sans emploi, et l'équilibre vacille. Le rapport à l'argent est concret, pas abstrait. Vous connaissez la valeur des choses parce que vous l'avez apprise à la dure. La solidarité est une valeur pratiquée, pas déclamée.",
+    tensions: ["Travail comme nécessité, pas comme identité valorisante","Rapport ambigu à la mobilité sociale : désirée et méfiante à la fois","Capital culturel : légitime mais peu reconnu dans les institutions"]
+  },
+  {
+    min: 23, max: 33,
+    label: "Classe moyenne",
+    sublabel: "Stabilité & anxiété de déclassement",
+    emoji: "🏘️",
+    color: "#c9a84c",
+    description: "Vous êtes dans le ventre mou statistique de la Suisse — et c'est un endroit inconfortable. Vous avez de la stabilité, des projets réalistes, accès à la culture et aux soins. Mais la peur de perdre ce que vous avez est là, diffuse. Vous vous identifiez tantôt vers le bas (par solidarité ou origine), tantôt vers le haut (par aspiration ou formation). Cette tension est constitutive de votre rapport au monde.",
+    tensions: ["Identité de classe floue : ni vraiment en bas, ni vraiment en haut","Anxiété de déclassement comme moteur et comme fatigue","Capital culturel souvent plus élevé que le capital économique"]
+  },
+  {
+    min: 34, max: 43,
+    label: "Petite bourgeoisie",
+    sublabel: "Confort & capital accumulé",
+    emoji: "🏛️",
+    color: "#27ae60",
+    description: "Vous avez construit — ou hérité d'une partie de — une position confortable. L'argent n'est plus une contrainte quotidienne. Vous avez accès à des choix que d'autres n'ont pas : où vivre, comment soigner, quoi transmettre. Le risque propre à cette position : confondre sa chance structurelle avec du mérite individuel, et ne plus voir les mécanismes qui vous ont favorisé·e.",
+    tensions: ["Tendance à naturaliser sa position comme résultat du travail seul","Capital social : réseau de pairs qui ouvre des portes invisibles","Rapport à la redistribution : généreux en paroles, souvent défensif en pratique"]
+  },
+  {
+    min: 44, max: 60,
+    label: "Bourgeoisie",
+    sublabel: "Capital, réseau & reproduction",
+    emoji: "💎",
+    color: "#8e44ad",
+    description: "Vous appartenez à une minorité économique et sociale. Votre rapport au temps, à la sécurité, aux soins, à la culture est structurellement différent de la majorité. L'argent n'est pas une contrainte opérationnelle — c'est un outil de projection vers l'avenir. La question centrale n'est plus de survivre ou de progresser, mais de perpétuer et de transmettre. Ce quiz ne peut pas mesurer l'étendue réelle de ce que cette position implique.",
+    tensions: ["Reproduction sociale comme horizon : l'héritage prime sur la méritocratie","Invisibilité choisie : ne pas afficher sa richesse est une norme de classe","Rapport à l'État et aux impôts : souvent stratégique, parfois conflictuel"]
+  },
+];
+
+let current = 0;
+let scores = [];
+let selectedIdx = null;
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('q-number').textContent = `Question ${current + 1} / ${questions.length}`;
+  document.getElementById('q-text').textContent = q.question;
+  document.getElementById('progress').style.width = `${(current / questions.length) * 100}%`;
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.disabled = true;
+  nextBtn.textContent = current < questions.length - 1 ? 'Suivant →' : 'Voir le résultat';
+  selectedIdx = null;
+  const container = document.getElementById('q-options');
+  container.innerHTML = '';
+  const letters = ['A','B','C','D','E'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}.</span>${opt.text}`;
+    btn.onclick = () => selectOption(i);
+    container.appendChild(btn);
+  });
+}
+
+function selectOption(idx) {
+  selectedIdx = idx;
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.classList.toggle('selected', i === idx);
+  });
+  document.getElementById('next-btn').disabled = false;
+}
+
+function nextQuestion() {
+  if (selectedIdx === null) return;
+  scores.push(questions[current].options[selectedIdx].score);
+  if (current < questions.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  const total = scores.reduce((a, b) => a + b, 0);
+  const cat = categories.find(c => total >= c.min && total <= c.max) || categories[categories.length - 1];
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  document.getElementById('progress').style.width = '100%';
+  document.getElementById('res-emoji').textContent = cat.emoji;
+  document.getElementById('res-label').textContent = cat.label;
+  document.getElementById('res-label').style.color = cat.color;
+  document.getElementById('res-sublabel').textContent = cat.sublabel;
+  document.getElementById('res-score').textContent = `Score brut : ${total} / 60 — indicatif uniquement`;
+  document.getElementById('res-desc').textContent = cat.description;
+  const tensionsEl = document.getElementById('res-tensions');
+  tensionsEl.innerHTML = cat.tensions.map(t => `<span>— ${t}</span>`).join('');
+}
+
+function resetQuiz() {
+  current = 0; scores = []; selectedIdx = null;
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQuestion();
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
